@@ -6,7 +6,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	pb "github.com/tshubham2/catalog-proj/proto/product/v1"
+	pb "github.com/kavinsharma/catalog-proj/proto/product/v1"
 )
 
 func (h *Handler) GetProduct(ctx context.Context, req *pb.GetProductRequest) (*pb.GetProductReply, error) {

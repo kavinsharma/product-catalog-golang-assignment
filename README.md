@@ -30,7 +30,17 @@ proto/product/v1/        Protobuf defs + generated Go code
 docker-compose up -d
 ```
 
-**2. Run tests**
+**2. Run migrations**
+
+Apply the schema so the server and E2E tests can use the database:
+
+```
+make migrate
+```
+
+This creates the instance and database (if they don't exist) and applies `migrations/001_initial_schema.sql`. It uses the same env vars as the server: `SPANNER_PROJECT`, `SPANNER_INSTANCE`, `SPANNER_DATABASE` (defaults are in the Makefile). If the database already exists, `make migrate` exits successfully without changing it. E2E tests create their own temporary database and apply the same DDL in test setup.
+
+**3. Run tests**
 
 ```
 # Unit tests — no emulator needed
@@ -42,22 +52,32 @@ SPANNER_EMULATOR_HOST=localhost:9010 go test -v -count=1 ./tests/e2e/...
 
 Or just `make test`.
 
-**3. Start the server**
+**4. Start the server**
 
 ```
 make run
 ```
 
-Listens on `:50051` by default (override with `PORT` env var). The emulator must be running. Schema is applied automatically by the E2E test suite; for manual migration, feed `migrations/001_initial_schema.sql` through the Spanner admin API.
+Listens on `:50051` by default (override with `PORT` env var). The emulator and migrations must be run first.
 
-**4. Regenerate proto (optional)**
+**5. Regenerate proto (optional)**
 
 Generated `.pb.go` files are checked in. To regenerate:
 
 ```
 make tools   # installs protoc-gen-go + protoc-gen-go-grpc
-make proto
+make proto  # requires protoc on PATH (e.g. brew install protobuf)
 ```
+
+## Troubleshooting
+
+**Server panics with `slice bounds out of range` in `product_service.pb.go`**  
+The generated protobuf Go code contains an embedded file descriptor. If it was edited by hand (e.g. changing the module path), that descriptor can be corrupted and the server will panic at startup. Regenerate the code from the `.proto` file:
+
+1. Install the Protocol Buffers compiler: **macOS:** `brew install protobuf`; **Linux:** use your package manager or the [release page](https://github.com/protocolbuffers/protobuf/releases).
+2. Run `make tools` (installs the Go protoc plugins).
+3. Run `make proto` to regenerate `proto/product/v1/product_service.pb.go` and `product_service_grpc.pb.go`.
+4. Run `make run` again.
 
 ## Configuration
 
@@ -70,6 +90,8 @@ make proto
 | `PORT` | `50051` | gRPC listen port |
 
 ## Design notes
+
+**CQRS.** Commands go through the domain aggregate and CommitPlan; queries use the read model only and never mutate state.
 
 **Domain purity.** The `domain` package only imports stdlib (`time`, `math/big`, `errors`, `fmt`). No `context.Context`, no Spanner SDK, no proto types — keeps business rules testable in isolation and enforces that infrastructure stays at the edges.
 
@@ -85,6 +107,7 @@ make proto
 
 ## What I'd do differently with more time
 
+- **Concurrent updates.** Concurrent updates are not serialized; optimistic locking is noted as future work.
 - **Optimistic locking.** Right now concurrent updates can clobber each other. A `version` column with a conditional write (or using Spanner's `ReadWriteTransaction` to do a read-then-write in the same transaction) would fix this.
 - **Pagination sort order.** Sorting by UUID is stable but not useful. A `created_at` based cursor would be more practical.
 - **Richer outbox payloads.** The event JSON currently has minimal data. In production you'd want the full before/after state, a schema version, and metadata like `user_id` or `correlation_id`.

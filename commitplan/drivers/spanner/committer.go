@@ -6,7 +6,7 @@ import (
 
 	"cloud.google.com/go/spanner"
 
-	"github.com/tshubham2/commitplan"
+	"github.com/kavinsharma/commitplan"
 )
 
 type Committer struct {

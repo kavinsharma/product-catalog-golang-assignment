@@ -7,11 +7,11 @@ import (
 
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	"github.com/tshubham2/catalog-proj/internal/app/product/queries/get_product"
-	"github.com/tshubham2/catalog-proj/internal/app/product/queries/list_products"
-	"github.com/tshubham2/catalog-proj/internal/app/product/usecases/activate_product"
-	"github.com/tshubham2/catalog-proj/internal/app/product/usecases/apply_discount"
-	pb "github.com/tshubham2/catalog-proj/proto/product/v1"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/queries/get_product"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/queries/list_products"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/usecases/activate_product"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/usecases/apply_discount"
+	pb "github.com/kavinsharma/catalog-proj/proto/product/v1"
 )
 
 func parseMoneyString(s string) (*big.Rat, error) {

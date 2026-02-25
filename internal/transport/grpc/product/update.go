@@ -6,8 +6,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"github.com/tshubham2/catalog-proj/internal/app/product/usecases/update_product"
-	pb "github.com/tshubham2/catalog-proj/proto/product/v1"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/usecases/update_product"
+	pb "github.com/kavinsharma/catalog-proj/proto/product/v1"
 )
 
 func (h *Handler) UpdateProduct(ctx context.Context, req *pb.UpdateProductRequest) (*pb.UpdateProductReply, error) {

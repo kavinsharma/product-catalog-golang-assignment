@@ -2,7 +2,6 @@ package e2e
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"math/big"
 	"os"
@@ -19,16 +18,16 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/api/iterator"
 
-	"github.com/tshubham2/catalog-proj/internal/app/product/domain"
-	"github.com/tshubham2/catalog-proj/internal/app/product/queries/get_product"
-	"github.com/tshubham2/catalog-proj/internal/app/product/queries/list_products"
-	"github.com/tshubham2/catalog-proj/internal/app/product/repo"
-	"github.com/tshubham2/catalog-proj/internal/app/product/usecases/activate_product"
-	"github.com/tshubham2/catalog-proj/internal/app/product/usecases/apply_discount"
-	"github.com/tshubham2/catalog-proj/internal/app/product/usecases/create_product"
-	"github.com/tshubham2/catalog-proj/internal/app/product/usecases/update_product"
-	"github.com/tshubham2/catalog-proj/internal/pkg/clock"
-	"github.com/tshubham2/catalog-proj/internal/pkg/committer"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/domain"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/queries/get_product"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/queries/list_products"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/repo"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/usecases/activate_product"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/usecases/apply_discount"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/usecases/create_product"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/usecases/update_product"
+	"github.com/kavinsharma/catalog-proj/internal/pkg/clock"
+	"github.com/kavinsharma/catalog-proj/internal/pkg/committer"
 )
 
 const (
@@ -125,6 +124,18 @@ func TestProductUpdateFlow(t *testing.T) {
 	assert.Equal(t, "Updated Name", product.Name)
 	assert.Equal(t, "Updated description", product.Description)
 	assert.Equal(t, "electronics", product.Category) // unchanged
+
+	events := getOutboxEvents(t, ctx, productID)
+	var hasUpdated bool
+	for _, e := range events {
+		if e.eventType == "product.updated" {
+			hasUpdated = true
+			assert.Equal(t, "pending", e.status)
+			assert.Equal(t, productID, e.aggregateID)
+			break
+		}
+	}
+	assert.True(t, hasUpdated, "expected product.updated outbox event")
 }
 
 func TestDiscountApplicationFlow(t *testing.T) {
@@ -251,18 +262,19 @@ func TestListActiveProducts_Pagination(t *testing.T) {
 	ctx := context.Background()
 
 	category := fmt.Sprintf("page-test-%d", time.Now().UnixNano())
-	for i := 0; i < 5; i++ {
+	for i := 0; i < 10; i++ {
 		createTestProductWithCategory(t, ctx, fmt.Sprintf("Page Item %d", i), category)
 	}
 
-	// First page
+	// First page: request 2, so backend fetches 3 (pageSize+1) and returns nextToken if 3 were returned
 	result, err := listProductsQuery.Execute(ctx, list_products.Params{
 		PageSize: 2,
 		Category: category,
 	})
 	require.NoError(t, err)
+	require.GreaterOrEqual(t, len(result.Products), 2, "expected at least 2 products on first page")
 	assert.Len(t, result.Products, 2)
-	assert.NotEmpty(t, result.NextPageToken)
+	assert.NotEmpty(t, result.NextPageToken, "expected next page token when more than 2 products exist")
 
 	// Second page
 	result2, err := listProductsQuery.Execute(ctx, list_products.Params{
@@ -273,6 +285,39 @@ func TestListActiveProducts_Pagination(t *testing.T) {
 	require.NoError(t, err)
 	assert.Len(t, result2.Products, 2)
 	assert.NotEmpty(t, result2.NextPageToken)
+}
+
+func TestListProducts_FilterByCategory(t *testing.T) {
+	ctx := context.Background()
+
+	catA := fmt.Sprintf("filter-cat-a-%d", time.Now().UnixNano())
+	catB := fmt.Sprintf("filter-cat-b-%d", time.Now().UnixNano())
+
+	createTestProduct(t, ctx, "A1", catA)
+	createTestProduct(t, ctx, "A2", catA)
+	createTestProduct(t, ctx, "A3", catA)
+	createTestProduct(t, ctx, "B1", catB)
+	createTestProduct(t, ctx, "B2", catB)
+
+	result, err := listProductsQuery.Execute(ctx, list_products.Params{
+		PageSize:  10,
+		Category: catA,
+	})
+	require.NoError(t, err)
+	assert.Len(t, result.Products, 3, "expected 3 products in category A")
+	for _, p := range result.Products {
+		assert.Equal(t, catA, p.Category, "product should be in category A")
+	}
+
+	resultB, err := listProductsQuery.Execute(ctx, list_products.Params{
+		PageSize:  10,
+		Category: catB,
+	})
+	require.NoError(t, err)
+	assert.Len(t, resultB.Products, 2, "expected 2 products in category B")
+	for _, p := range resultB.Products {
+		assert.Equal(t, catB, p.Category, "product should be in category B")
+	}
 }
 
 func TestOutboxEventCreation(t *testing.T) {
@@ -419,7 +464,7 @@ type outboxRow struct {
 func getOutboxEvents(t *testing.T, ctx context.Context, aggregateID string) []outboxRow {
 	t.Helper()
 	stmt := spanner.Statement{
-		SQL: `SELECT event_type, aggregate_id, status, payload
+		SQL: `SELECT event_type, aggregate_id, status, TO_JSON_STRING(payload) AS payload
 			  FROM outbox_events WHERE aggregate_id = @id ORDER BY created_at`,
 		Params: map[string]interface{}{"id": aggregateID},
 	}
@@ -436,9 +481,7 @@ func getOutboxEvents(t *testing.T, ctx context.Context, aggregateID string) []ou
 		require.NoError(t, err)
 
 		var r outboxRow
-		var payload json.RawMessage
-		require.NoError(t, row.Columns(&r.eventType, &r.aggregateID, &r.status, &payload))
-		r.payload = string(payload)
+		require.NoError(t, row.Columns(&r.eventType, &r.aggregateID, &r.status, &r.payload))
 		rows = append(rows, r)
 	}
 	return rows

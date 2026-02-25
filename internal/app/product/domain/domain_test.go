@@ -8,8 +8,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/tshubham2/catalog-proj/internal/app/product/domain"
-	"github.com/tshubham2/catalog-proj/internal/app/product/domain/services"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/domain"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/domain/services"
 )
 
 // --- Money ---

@@ -3,8 +3,8 @@ package product
 import (
 	"context"
 
-	"github.com/tshubham2/catalog-proj/internal/app/product/queries/list_products"
-	pb "github.com/tshubham2/catalog-proj/proto/product/v1"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/queries/list_products"
+	pb "github.com/kavinsharma/catalog-proj/proto/product/v1"
 )
 
 func (h *Handler) ListProducts(ctx context.Context, req *pb.ListProductsRequest) (*pb.ListProductsReply, error) {

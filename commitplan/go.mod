@@ -1,4 +1,4 @@
-module github.com/tshubham2/commitplan
+module github.com/kavinsharma/commitplan
 
 go 1.24.0
 

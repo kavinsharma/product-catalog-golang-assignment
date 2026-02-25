@@ -6,11 +6,11 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/tshubham2/catalog-proj/internal/app/product/contracts"
-	"github.com/tshubham2/catalog-proj/internal/app/product/domain"
-	"github.com/tshubham2/catalog-proj/internal/app/product/usecases"
-	"github.com/tshubham2/catalog-proj/internal/pkg/clock"
-	"github.com/tshubham2/catalog-proj/internal/pkg/committer"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/contracts"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/domain"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/usecases"
+	"github.com/kavinsharma/catalog-proj/internal/pkg/clock"
+	"github.com/kavinsharma/catalog-proj/internal/pkg/committer"
 )
 
 type Request struct {

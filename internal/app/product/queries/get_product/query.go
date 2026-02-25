@@ -3,10 +3,10 @@ package get_product
 import (
 	"context"
 
-	"github.com/tshubham2/catalog-proj/internal/app/product/contracts"
-	"github.com/tshubham2/catalog-proj/internal/app/product/domain"
-	"github.com/tshubham2/catalog-proj/internal/app/product/domain/services"
-	"github.com/tshubham2/catalog-proj/internal/pkg/clock"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/contracts"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/domain"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/domain/services"
+	"github.com/kavinsharma/catalog-proj/internal/pkg/clock"
 )
 
 type Handler struct {

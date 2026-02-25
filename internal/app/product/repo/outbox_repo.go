@@ -3,8 +3,8 @@ package repo
 import (
 	"cloud.google.com/go/spanner"
 
-	"github.com/tshubham2/catalog-proj/internal/app/product/contracts"
-	"github.com/tshubham2/catalog-proj/internal/models/m_outbox"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/contracts"
+	"github.com/kavinsharma/catalog-proj/internal/models/m_outbox"
 )
 
 var _ contracts.OutboxRepository = (*OutboxRepo)(nil)

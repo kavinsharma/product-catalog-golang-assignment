@@ -5,8 +5,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/tshubham2/catalog-proj/internal/app/product/contracts"
-	"github.com/tshubham2/catalog-proj/internal/app/product/domain"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/contracts"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/domain"
 )
 
 // EnrichEvent turns a domain event into an OutboxEvent with a JSON payload.

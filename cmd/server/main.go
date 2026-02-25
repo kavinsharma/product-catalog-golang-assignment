@@ -13,8 +13,8 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
 
-	"github.com/tshubham2/catalog-proj/internal/services"
-	pb "github.com/tshubham2/catalog-proj/proto/product/v1"
+	"github.com/kavinsharma/catalog-proj/internal/services"
+	pb "github.com/kavinsharma/catalog-proj/proto/product/v1"
 )
 
 func main() {

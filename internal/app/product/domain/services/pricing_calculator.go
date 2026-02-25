@@ -4,11 +4,12 @@ import (
 	"math/big"
 	"time"
 
-	"github.com/tshubham2/catalog-proj/internal/app/product/domain"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/domain"
 )
 
-// CalculateEffectivePrice returns basePrice * (100 - discountPercent) / 100
-// when the discount is currently active, or the base price unchanged otherwise.
+// CalculateEffectivePrice returns basePrice * (1 - discountPercent/100) when the
+// discount is valid at now, or the base price unchanged otherwise. Uses big.Rat
+// for exact decimal arithmetic.
 func CalculateEffectivePrice(basePrice *domain.Money, discount *domain.Discount, now time.Time) *domain.Money {
 	if discount == nil || !discount.IsValidAt(now) {
 		return basePrice

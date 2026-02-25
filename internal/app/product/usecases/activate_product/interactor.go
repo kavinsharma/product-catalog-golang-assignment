@@ -3,10 +3,10 @@ package activate_product
 import (
 	"context"
 
-	"github.com/tshubham2/catalog-proj/internal/app/product/contracts"
-	"github.com/tshubham2/catalog-proj/internal/app/product/usecases"
-	"github.com/tshubham2/catalog-proj/internal/pkg/clock"
-	"github.com/tshubham2/catalog-proj/internal/pkg/committer"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/contracts"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/usecases"
+	"github.com/kavinsharma/catalog-proj/internal/pkg/clock"
+	"github.com/kavinsharma/catalog-proj/internal/pkg/committer"
 )
 
 type Request struct {

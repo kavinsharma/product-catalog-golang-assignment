@@ -3,16 +3,16 @@ package services
 import (
 	"cloud.google.com/go/spanner"
 
-	"github.com/tshubham2/catalog-proj/internal/app/product/queries/get_product"
-	"github.com/tshubham2/catalog-proj/internal/app/product/queries/list_products"
-	"github.com/tshubham2/catalog-proj/internal/app/product/repo"
-	"github.com/tshubham2/catalog-proj/internal/app/product/usecases/activate_product"
-	"github.com/tshubham2/catalog-proj/internal/app/product/usecases/apply_discount"
-	"github.com/tshubham2/catalog-proj/internal/app/product/usecases/create_product"
-	"github.com/tshubham2/catalog-proj/internal/app/product/usecases/update_product"
-	"github.com/tshubham2/catalog-proj/internal/pkg/clock"
-	"github.com/tshubham2/catalog-proj/internal/pkg/committer"
-	transport "github.com/tshubham2/catalog-proj/internal/transport/grpc/product"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/queries/get_product"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/queries/list_products"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/repo"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/usecases/activate_product"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/usecases/apply_discount"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/usecases/create_product"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/usecases/update_product"
+	"github.com/kavinsharma/catalog-proj/internal/pkg/clock"
+	"github.com/kavinsharma/catalog-proj/internal/pkg/committer"
+	transport "github.com/kavinsharma/catalog-proj/internal/transport/grpc/product"
 )
 
 type Container struct {

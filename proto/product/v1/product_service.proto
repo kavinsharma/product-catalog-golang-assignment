@@ -2,7 +2,7 @@ syntax = "proto3";
 
 package product.v1;
 
-option go_package = "github.com/tshubham2/catalog-proj/proto/product/v1;productv1";
+option go_package = "github.com/kavinsharma/catalog-proj/proto/product/v1;productv1";
 
 import "google/protobuf/timestamp.proto";
 

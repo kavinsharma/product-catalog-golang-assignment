@@ -5,8 +5,8 @@ import (
 
 	"cloud.google.com/go/spanner"
 
-	"github.com/tshubham2/commitplan"
-	spannerdriver "github.com/tshubham2/commitplan/drivers/spanner"
+	"github.com/kavinsharma/commitplan"
+	spannerdriver "github.com/kavinsharma/commitplan/drivers/spanner"
 )
 
 // Plan is a typed wrapper that only accepts *spanner.Mutation, so callers

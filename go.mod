@@ -1,13 +1,13 @@
-module github.com/tshubham2/catalog-proj
+module github.com/kavinsharma/catalog-proj
 
 go 1.24.0
 
-replace github.com/tshubham2/commitplan => ./commitplan
+replace github.com/kavinsharma/commitplan => ./commitplan
 
 require (
 	cloud.google.com/go/spanner v1.88.0
 	github.com/google/uuid v1.6.0
-	github.com/tshubham2/commitplan v0.0.0-00010101000000-000000000000
+	github.com/kavinsharma/commitplan v0.0.0-00010101000000-000000000000
 	github.com/stretchr/testify v1.11.1
 	google.golang.org/api v0.267.0
 	google.golang.org/grpc v1.79.1

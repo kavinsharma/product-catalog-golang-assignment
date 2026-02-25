@@ -3,14 +3,15 @@ package repo
 import (
 	"context"
 	"math/big"
+	"strconv"
 	"time"
 
 	"cloud.google.com/go/spanner"
 	"google.golang.org/api/iterator"
 
-	"github.com/tshubham2/catalog-proj/internal/app/product/contracts"
-	"github.com/tshubham2/catalog-proj/internal/app/product/domain"
-	"github.com/tshubham2/catalog-proj/internal/models/m_product"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/contracts"
+	"github.com/kavinsharma/catalog-proj/internal/app/product/domain"
+	"github.com/kavinsharma/catalog-proj/internal/models/m_product"
 )
 
 var _ contracts.ProductRepository = (*ProductRepo)(nil) // compile-time check
@@ -71,6 +72,8 @@ func (r *ProductRepo) InsertMut(p *domain.Product) *spanner.Mutation {
 	return r.model.InsertMap(values)
 }
 
+// UpdateMut builds an update mutation containing only fields marked dirty by the
+// aggregate's ChangeTracker, so we do not overwrite unchanged columns.
 func (r *ProductRepo) UpdateMut(p *domain.Product) *spanner.Mutation {
 	ch := p.Changes()
 	if !ch.HasChanges() {
@@ -144,25 +147,45 @@ func (rm *ProductReadModel) GetByID(ctx context.Context, id string) (*contracts.
 
 func (rm *ProductReadModel) ListActive(ctx context.Context, pageSize int, pageToken string, category string) ([]*contracts.ProductView, string, error) {
 	stmt := spanner.Statement{}
+	limitVal := pageSize + 1
+	limitLiteral := strconv.Itoa(limitVal)
 
-	if category != "" {
-		stmt.SQL = `SELECT ` + columnsCSV() + ` FROM products
-			WHERE status = @status AND category = @category AND product_id > @after
-			ORDER BY product_id ASC LIMIT @limit`
-		stmt.Params = map[string]interface{}{
-			"status":   string(domain.ProductStatusActive),
-			"category": category,
-			"after":    pageToken,
-			"limit":    int64(pageSize + 1),
+	// First page: no cursor. Later pages: product_id > pageToken (Spanner treats empty string in comparison inconsistently, so avoid it).
+	if pageToken == "" {
+		if category != "" {
+			stmt.SQL = `SELECT ` + columnsCSV() + ` FROM products
+				WHERE status = @status AND category = @category
+				ORDER BY product_id ASC LIMIT ` + limitLiteral
+			stmt.Params = map[string]interface{}{
+				"status":   string(domain.ProductStatusActive),
+				"category": category,
+			}
+		} else {
+			stmt.SQL = `SELECT ` + columnsCSV() + ` FROM products
+				WHERE status = @status
+				ORDER BY product_id ASC LIMIT ` + limitLiteral
+			stmt.Params = map[string]interface{}{
+				"status": string(domain.ProductStatusActive),
+			}
 		}
 	} else {
-		stmt.SQL = `SELECT ` + columnsCSV() + ` FROM products
-			WHERE status = @status AND product_id > @after
-			ORDER BY product_id ASC LIMIT @limit`
-		stmt.Params = map[string]interface{}{
-			"status": string(domain.ProductStatusActive),
-			"after":  pageToken,
-			"limit":  int64(pageSize + 1),
+		if category != "" {
+			stmt.SQL = `SELECT ` + columnsCSV() + ` FROM products
+				WHERE status = @status AND category = @category AND product_id > @after
+				ORDER BY product_id ASC LIMIT ` + limitLiteral
+			stmt.Params = map[string]interface{}{
+				"status":   string(domain.ProductStatusActive),
+				"category": category,
+				"after":    pageToken,
+			}
+		} else {
+			stmt.SQL = `SELECT ` + columnsCSV() + ` FROM products
+				WHERE status = @status AND product_id > @after
+				ORDER BY product_id ASC LIMIT ` + limitLiteral
+			stmt.Params = map[string]interface{}{
+				"status": string(domain.ProductStatusActive),
+				"after":  pageToken,
+			}
 		}
 	}
 
